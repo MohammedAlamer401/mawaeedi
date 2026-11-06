@@ -143,7 +143,8 @@ class _AppointmentFormScreenState extends ConsumerState<AppointmentFormScreen> {
         ReminderOutcome.permissionDenied => 'تم حفظ الموعد، لكن التذكير لن يصل حتى تفعيل الإشعارات',
       });
       context.pop();
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('mawaeedi: save failed: $e $st');
       if (!mounted) return;
       setState(() => _saving = false);
       showAppSnackBar(context, 'تعذّر حفظ الموعد. حاول مرة أخرى.');

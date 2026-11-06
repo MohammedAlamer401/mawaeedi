@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,10 +9,13 @@ import '../../app/theme/app_text_styles.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../core/widgets/app_svg_icon.dart';
 import '../appointments/controllers/appointments_controller.dart';
+import '../appointments/data/appointment_repository.dart';
+import '../appointments/data/web_import.dart';
 
 /// تهيئة الإشعارات ومزامنتها مع قاعدة البيانات عند كل تشغيل.
 final appInitProvider = FutureProvider<void>((ref) async {
   await ref.read(notificationServiceProvider).initialize();
+  if (kIsWeb) await claimPendingImport(ref.read(appointmentRepositoryProvider));
   await ref.read(appointmentsControllerProvider).resyncAll();
 });
 

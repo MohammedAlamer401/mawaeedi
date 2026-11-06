@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 /// قاعدة SQLite المحلية داخل مساحة التطبيق الخاصة (القسم 8).
 class AppDatabase {
@@ -12,9 +14,16 @@ class AppDatabase {
   static const schemaVersion = 1;
 
   static Future<AppDatabase> open() async {
-    final dir = await getDatabasesPath();
+    final String path;
+    if (kIsWeb) {
+      // في الويب: SQLite (wasm) محفوظة في IndexedDB على المتصفح نفسه.
+      databaseFactory = databaseFactoryFfiWebNoWebWorker;
+      path = fileName;
+    } else {
+      path = p.join(await getDatabasesPath(), fileName);
+    }
     final db = await openDatabase(
-      p.join(dir, fileName),
+      path,
       version: schemaVersion,
       onCreate: (db, version) async {
         await db.execute('''

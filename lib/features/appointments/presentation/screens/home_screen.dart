@@ -140,7 +140,7 @@ class HomeScreen extends ConsumerWidget {
                       appointment: a,
                       showDay: false,
                       onTap: () => showAppointmentSheet(context, a),
-                      onToggleComplete: () => toggleCompleted(context, ref, a),
+                      onToggleComplete: () => toggleCompleted(context, ref.read(appointmentsControllerProvider), a),
                     ),
                     const SizedBox(height: 10),
                   ],

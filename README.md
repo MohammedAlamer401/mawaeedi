@@ -11,6 +11,19 @@ flutter pub get
 flutter run
 ```
 
+## نسخة الويب (iPhone بدون App Store)
+
+نفس الكود يُبنى كتطبيق ويب يُثبَّت على الشاشة الرئيسية (PWA)، وتصل تذكيراته عبر خادم صغير
+على Cloudflare في مجلد [`server/`](server/README.md) (فيه خطوات النشر كاملة).
+
+```bash
+flutter build web --release --no-web-resources-cdn
+```
+
+- التخزين: SQLite (wasm) محفوظة في IndexedDB على المتصفح — `web/sqlite3.wasm`.
+- الإشعارات: `WebPushNotificationService` يرسل قائمة التذكيرات القادمة للخادم بعد كل تغيير، والخادم يرسلها في وقتها.
+- `web/sw.js` يعرض الإشعارات ويشغّل التطبيق دون إنترنت، و`web/push.js` جسر الاشتراك بين Flutter والمتصفح.
+
 ## الاختبارات
 
 ```bash

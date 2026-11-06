@@ -10,9 +10,18 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../features/appointments/data/appointment_model.dart';
 import '../formatting/arabic_plural.dart';
 import '../formatting/date_formatter.dart';
+import 'web_push_notification_service.dart';
 
 /// حالة إذن الإشعارات من النظام.
-enum NotificationPermission { granted, denied, unknown }
+///
+/// [unavailable]: المتصفح لا يدعم الإشعارات هنا — في iPhone لا تعمل إلا بعد
+/// إضافة التطبيق إلى الشاشة الرئيسية وفتحه منها.
+enum NotificationPermission { granted, denied, unknown, unavailable }
+
+extension NotificationPermissionX on NotificationPermission {
+  /// التذكيرات لن تصل في هذه الحالة.
+  bool get isBlocked => this == NotificationPermission.denied || this == NotificationPermission.unavailable;
+}
 
 /// الإشعارات المحلية للتذكير بالمواعيد (القسم 9).
 ///
@@ -175,4 +184,6 @@ class NotificationService {
   }
 }
 
-final notificationServiceProvider = Provider<NotificationService>((ref) => NotificationService());
+final notificationServiceProvider = Provider<NotificationService>(
+  (ref) => kIsWeb ? WebPushNotificationService() : NotificationService(),
+);

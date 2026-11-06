@@ -43,5 +43,5 @@ final notificationPermissionProvider = FutureProvider<NotificationPermission>((r
 final remindersBlockedProvider = Provider<bool>((ref) {
   final enabled = ref.watch(settingsProvider.select((s) => s.notificationsEnabled));
   final permission = ref.watch(notificationPermissionProvider).value;
-  return !enabled || permission == NotificationPermission.denied;
+  return !enabled || (permission?.isBlocked ?? false);
 });

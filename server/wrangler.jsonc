@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mawaeedi",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  // نسخة الويب من Flutter: flutter build web --release --no-web-resources-cdn
+  "assets": {
+    "directory": "../build/web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // يرسل التذكيرات المستحقة كل دقيقة.
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mawaeedi",
+      // ضع هنا المعرّف الذي يطبعه: npx wrangler d1 create mawaeedi
+      "database_id": "20f6e9f9-f422-4ef9-9163-3a2a277ab291"
+    }
+  ],
+  "vars": {
+    // يطبعه: npm run vapid   (المفتاح الخاص يُحفظ كسرّ: npx wrangler secret put VAPID_PRIVATE_KEY)
+    "VAPID_PUBLIC_KEY": "BFN8YWX8LMmnruRQNxVKbcfkWq3UcBGDmcOgG1B3zNmPbzWp80CK81txxSfP7P4epRsutCFLaDWkHj9p0LUk9G8",
+    // اختياري: جهة اتصال لخدمات الإشعارات (mailto: أو https://). الافتراضي عنوان الموقع.
+    "VAPID_SUBJECT": ""
+  },
+  "observability": { "enabled": true }
+}

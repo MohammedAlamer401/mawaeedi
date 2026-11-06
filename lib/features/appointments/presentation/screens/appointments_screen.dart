@@ -26,8 +26,7 @@ class AppointmentsScreen extends ConsumerStatefulWidget {
 class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
   late var _tab = _parse(widget.initialTab) ?? AppointmentTab.upcoming;
 
-  static AppointmentTab? _parse(String? name) =>
-      AppointmentTab.values.where((t) => t.name == name).firstOrNull;
+  static AppointmentTab? _parse(String? name) => AppointmentTab.values.where((t) => t.name == name).firstOrNull;
 
   @override
   void didUpdateWidget(covariant AppointmentsScreen oldWidget) {
@@ -39,31 +38,42 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
   @override
   Widget build(BuildContext context) {
     final list = ref.watch(appointmentsByTabProvider(_tab));
+    // القائمة الفارغة فيها زر «إضافة موعد» خاص بها، فلا نكرره بالزر العائم.
+    final emptyWithAdd = (list.value?.isEmpty ?? false) && _canAdd;
     return Scaffold(
       appBar: AppBar(title: const Text('مواعيدي')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(AppRoutes.newAppointment),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('إضافة موعد'),
-      ),
+      floatingActionButton: emptyWithAdd
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => context.push(AppRoutes.newAppointment),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('إضافة موعد'),
+            ),
       body: Column(
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Row(
-              children: [
-                for (final (i, tab) in AppointmentTab.values.indexed) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  ChoiceChip(
-                    label: Text(tab.label),
-                    selected: _tab == tab,
-                    showCheckmark: false,
-                    labelStyle: _tab == tab ? Theme.of(context).chipTheme.secondaryLabelStyle : null,
-                    onSelected: (_) => setState(() => _tab = tab),
-                  ),
-                ],
-              ],
+          // أزرار التبويب في المنتصف، وتُمرَّر أفقياً إن ضاقت الشاشة.
+          LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: constraints.maxWidth - 32),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (final (i, tab) in AppointmentTab.values.indexed) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      ChoiceChip(
+                        label: Text(tab.label),
+                        selected: _tab == tab,
+                        showCheckmark: false,
+                        labelStyle: _tab == tab ? Theme.of(context).chipTheme.secondaryLabelStyle : null,
+                        onSelected: (_) => setState(() => _tab = tab),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
           Expanded(
@@ -81,6 +91,8 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
     );
   }
 
+  bool get _canAdd => _tab == AppointmentTab.today || _tab == AppointmentTab.upcoming;
+
   Widget _empty(BuildContext context) {
     final (title, message) = switch (_tab) {
       AppointmentTab.today => ('لا مواعيد اليوم', 'المواعيد المضافة لهذا اليوم تظهر هنا.'),
@@ -88,7 +100,7 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
       AppointmentTab.past => ('لا مواعيد فائتة', 'رائع! لم يفتك أي موعد.'),
       AppointmentTab.completed => ('لا مواعيد مكتملة بعد', 'عند إكمال موعد يظهر هنا.'),
     };
-    final canAdd = _tab == AppointmentTab.today || _tab == AppointmentTab.upcoming;
+    final canAdd = _canAdd;
     return SingleChildScrollView(
       child: EmptyState(
         icon: _tab == AppointmentTab.completed ? AppSvgIcons.check : AppSvgIcons.calendar,
@@ -107,22 +119,26 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen> {
     for (final a in items) {
       final day = DateFormatter.dateOnly(a.startAt);
       if (_tab != AppointmentTab.today && day != lastDay) {
-        rows.add(Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(4, rows.isEmpty ? 4 : 14, 4, 8),
-          child: Text(
-            DateFormatter.isSameDay(day, DateTime.now()) ? 'اليوم' : DateFormatter.full(day),
-            style: context.text.labelMuted,
+        rows.add(
+          Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(4, rows.isEmpty ? 4 : 14, 4, 8),
+            child: Text(
+              DateFormatter.isSameDay(day, DateTime.now()) ? 'اليوم' : DateFormatter.full(day),
+              style: context.text.labelMuted,
+            ),
           ),
-        ));
+        );
         lastDay = day;
       }
       rows
-        ..add(AppointmentCard(
-          appointment: a,
-          showDay: false,
-          onTap: () => showAppointmentSheet(context, a),
-          onToggleComplete: () => toggleCompleted(context, ref, a),
-        ))
+        ..add(
+          AppointmentCard(
+            appointment: a,
+            showDay: false,
+            onTap: () => showAppointmentSheet(context, a),
+            onToggleComplete: () => toggleCompleted(context, ref.read(appointmentsControllerProvider), a),
+          ),
+        )
         ..add(const SizedBox(height: 10));
     }
     return RefreshIndicator(

@@ -87,7 +87,7 @@ class AppointmentsController {
     }
     await _notifications.schedule(a);
     final permission = await _notifications.permissionStatus();
-    return permission == NotificationPermission.denied ? ReminderOutcome.permissionDenied : ReminderOutcome.scheduled;
+    return permission.isBlocked ? ReminderOutcome.permissionDenied : ReminderOutcome.scheduled;
   }
 
   Future<void> delete(Appointment a) async {

@@ -1,0 +1,17 @@
+{
+  "name": "mawaeedi-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vapid": "node scripts/generate-vapid.mjs",
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute mawaeedi --remote --file=schema.sql",
+    "db:init:local": "wrangler d1 execute mawaeedi --local --file=schema.sql",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "http_ece": "1.2.1",
+    "wrangler": "4.151.3"
+  }
+}

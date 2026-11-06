@@ -14,8 +14,9 @@ import '../../data/appointment_model.dart';
 import 'appointment_card.dart';
 
 /// إكمال الموعد أو التراجع عنه مع رسالة وزر «تراجع».
-Future<void> toggleCompleted(BuildContext context, WidgetRef ref, Appointment a) async {
-  final controller = ref.read(appointmentsControllerProvider);
+///
+/// يأخذ المتحكم نفسه لا `ref`: قد يُستدعى من لوحة تُغلق قبل التنفيذ.
+Future<void> toggleCompleted(BuildContext context, AppointmentsController controller, Appointment a) async {
   final completed = !a.isCompleted;
   await controller.setCompleted(a, completed);
   if (!context.mounted) return;
@@ -30,7 +31,10 @@ Future<void> toggleCompleted(BuildContext context, WidgetRef ref, Appointment a)
 }
 
 /// حذف الموعد بعد تأكيد واضح، ويُلغى إشعاره معه.
-Future<bool> deleteWithConfirm(BuildContext context, WidgetRef ref, Appointment a) async {
+///
+/// يأخذ المتحكم نفسه لا `ref`: يُستدعى من لوحة التفاصيل بعد إغلاقها، و`ref`
+/// اللوحة يصبح غير صالح عندها (كان هذا يُفشل الحذف بصمت).
+Future<bool> deleteWithConfirm(BuildContext context, AppointmentsController controller, Appointment a) async {
   final ok = await showConfirmDialog(
     context,
     title: 'حذف الموعد',
@@ -39,7 +43,7 @@ Future<bool> deleteWithConfirm(BuildContext context, WidgetRef ref, Appointment 
     destructive: true,
   );
   if (!ok) return false;
-  await ref.read(appointmentsControllerProvider).delete(a);
+  await controller.delete(a);
   if (context.mounted) showAppSnackBar(context, 'تم حذف الموعد');
   return true;
 }
@@ -65,6 +69,8 @@ class _AppointmentSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final a = appointment;
     final p = context.palette;
+    // يُقرأ الآن، قبل أن تُغلق اللوحة نفسها عند الضغط على أي إجراء.
+    final controller = ref.read(appointmentsControllerProvider);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -109,7 +115,7 @@ class _AppointmentSheet extends ConsumerWidget {
             FilledButton.icon(
               onPressed: () async {
                 Navigator.pop(context);
-                await toggleCompleted(parent, ref, a);
+                await toggleCompleted(parent, controller, a);
               },
               style: a.isCompleted
                   ? null
@@ -138,7 +144,7 @@ class _AppointmentSheet extends ConsumerWidget {
                   child: OutlinedButton.icon(
                     onPressed: () async {
                       Navigator.pop(context);
-                      await deleteWithConfirm(parent, ref, a);
+                      await deleteWithConfirm(parent, controller, a);
                     },
                     style: OutlinedButton.styleFrom(foregroundColor: p.error),
                     icon: const Icon(Icons.delete_outline_rounded),

@@ -128,7 +128,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final system = ref.watch(notificationSystemStateProvider).value;
-    final denied = system?.$1 == NotificationPermission.denied;
+    final permission = system?.$1;
+    final denied = permission?.isBlocked ?? false;
     final isAndroid = defaultTargetPlatform == TargetPlatform.android;
     final p = context.palette;
 
@@ -159,10 +160,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             if (settings.notificationsEnabled && denied)
               ListTile(
                 leading: Icon(Icons.warning_amber_rounded, color: p.warning),
-                title: Text('الإشعارات ممنوعة من النظام', style: context.text.label.copyWith(color: p.warning)),
-                subtitle: const Text('اضغط لفتح إعدادات الهاتف والسماح بها'),
-                trailing: const Icon(Icons.chevron_left_rounded),
-                onTap: () => ref.read(notificationServiceProvider).openSystemSettings(),
+                title: Text(
+                  permission == NotificationPermission.unavailable
+                      ? 'ثبّت التطبيق لتصلك التذكيرات'
+                      : 'الإشعارات ممنوعة من النظام',
+                  style: context.text.label.copyWith(color: p.warning),
+                ),
+                subtitle: Text(switch (permission) {
+                  NotificationPermission.unavailable => notificationsUnavailableHint(),
+                  _ when kIsWeb => webPermissionDeniedHint(),
+                  _ => 'اضغط لفتح إعدادات الهاتف والسماح بها',
+                }),
+                trailing: kIsWeb ? null : const Icon(Icons.chevron_left_rounded),
+                onTap: kIsWeb ? null : () => ref.read(notificationServiceProvider).openSystemSettings(),
               ),
             if (isAndroid && settings.notificationsEnabled && !denied)
               ListTile(
@@ -193,7 +203,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const ListTile(
               leading: AppSvgIcon(AppSvgIcons.info),
               title: Text('الخصوصية'),
-              subtitle: Text('كل مواعيدك محفوظة على هذا الهاتف فقط، ولا تُرسَل لأي جهة.'),
+              subtitle: Text(
+                kIsWeb
+                    ? 'مواعيدك محفوظة على هذا الجهاز. لإيصال التذكير يُرسَل عنوان الموعد ووقت تذكيره فقط إلى خادم الإشعارات، ويُحذف بعد الإرسال.'
+                    : 'كل مواعيدك محفوظة على هذا الهاتف فقط، ولا تُرسَل لأي جهة.',
+              ),
             ),
             ListTile(
               leading: const AppSvgIcon(AppSvgIcons.calendar),
