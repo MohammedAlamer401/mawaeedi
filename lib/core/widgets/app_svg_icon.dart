@@ -25,6 +25,7 @@ abstract final class AppSvgIcons {
   static const brush = '$_base/brush.svg';
   static const calendar = '$_base/calendar.svg';
   static const calendarBusy = '$_base/calendar_busy.svg';
+  static const chat = '$_base/chat.svg';
   static const check = '$_base/check.svg';
   static const clients = '$_base/clients.svg';
   static const clock = '$_base/clock.svg';
@@ -36,6 +37,7 @@ abstract final class AppSvgIcons {
   static const copy = '$_base/copy.svg';
   static const dashboard = '$_base/dashboard.svg';
   static const delete = '$_base/delete.svg';
+  static const devices = '$_base/devices.svg';
   static const doc = '$_base/doc.svg';
   static const download = '$_base/download.svg';
   static const edit = '$_base/edit.svg';
@@ -54,6 +56,7 @@ abstract final class AppSvgIcons {
   static const inbox = '$_base/inbox.svg';
   static const info = '$_base/info.svg';
   static const kaaba = '$_base/kaaba.svg';
+  static const key = '$_base/key.svg';
   static const layers = '$_base/layers.svg';
   static const location = '$_base/location.svg';
   static const lock = '$_base/lock.svg';
@@ -84,11 +87,12 @@ abstract final class AppSvgIcons {
   static const timer = '$_base/timer.svg';
   static const tune = '$_base/tune.svg';
   static const userLock = '$_base/user_lock.svg';
+  static const wallet = '$_base/wallet.svg';
   static const warning = '$_base/warning.svg';
   static const widgets = '$_base/widgets.svg';
   static const wind = '$_base/wind.svg';
 
-  static const all = [add, adhkar, alarm, alarmOff, apps, audio, backup, badge, bell, bellActive, bellOff, booking, bookmark, brush, calendar, calendarBusy, check, clients, clock, close, cloud, cloudOff, collections, compass, copy, dashboard, delete, doc, download, edit, emergency, export, eye, eyeOff, filter, fingerprint, flag, globe, heart, help, history, home, inbox, info, kaaba, layers, location, lock, logout, map, more, mosque, navigation, personAdd, phone, play, profile, pulse, quran, refresh, reports, search, services, settings, share, shield, sms, sparkles, star, sun, textSize, theme, timer, tune, userLock, warning, widgets, wind];
+  static const all = [add, adhkar, alarm, alarmOff, apps, audio, backup, badge, bell, bellActive, bellOff, booking, bookmark, brush, calendar, calendarBusy, chat, check, clients, clock, close, cloud, cloudOff, collections, compass, copy, dashboard, delete, devices, doc, download, edit, emergency, export, eye, eyeOff, filter, fingerprint, flag, globe, heart, help, history, home, inbox, info, kaaba, key, layers, location, lock, logout, map, more, mosque, navigation, personAdd, phone, play, profile, pulse, quran, refresh, reports, search, services, settings, share, shield, sms, sparkles, star, sun, textSize, theme, timer, tune, userLock, wallet, warning, widgets, wind];
 }
 
 /// أيقونة SVG خطّية. بلا [color] تظهر بلون هوية التطبيق (وبنسخة الوضع الداكن إن وُجدت)،
@@ -162,6 +166,7 @@ abstract final class AppBadgeColors {
     'calendar': purple, 'booking': purple, 'calendar_busy': purple, 'sparkles': purple, 'adhkar': purple, 'quran': purple, 'bookmark': purple, 'apps': purple,
     'help': indigo, 'info': indigo, 'lock': indigo, 'fingerprint': indigo, 'shield': indigo, 'user_lock': indigo, 'history': indigo,
     'theme': orange, 'brush': orange, 'star': orange, 'sun': orange, 'text_size': orange, 'collections': orange, 'reports': orange, 'services': orange,
+    'devices': blue, 'key': indigo, 'chat': green, 'wallet': green,
     'flag': orange, 'edit': orange, 'check': green, 'refresh': green, 'play': green, 'wind': green,
     'home': blue, 'search': blue, 'filter': blue, 'globe': blue, 'copy': blue, 'inbox': blue, 'cloud': blue, 'cloud_off': blue,
     'layers': purple, 'doc': indigo, 'badge': indigo, 'eye': indigo, 'eye_off': indigo, 'pulse': red,

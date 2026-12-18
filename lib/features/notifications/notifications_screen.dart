@@ -47,7 +47,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           children: [
             if (blocked) ...[
               NoticeStrip(
-                icon: Icons.notifications_off_rounded,
+                icon: AppSvgIcons.bellOff,
                 text: 'التذكيرات متوقفة، فلن يصلك أي تنبيه',
                 background: p.warningSoft,
                 foreground: p.warning,

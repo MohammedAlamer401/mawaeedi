@@ -62,7 +62,7 @@ class HomeScreen extends ConsumerWidget {
                     : leftToday == 0 && doneToday == todayList.length
                         ? 'أنجزت كل مواعيد اليوم 🎉'
                         : '${ArabicPlural.appointments(todayList.length)} في هذا اليوم',
-                icon: Icons.event_note_rounded,
+                icon: AppSvgIcons.calendar,
                 large: true,
                 onTap: () => context.go(AppRoutes.appointmentsTab(AppointmentTab.today.name)),
               ),
@@ -73,7 +73,7 @@ class HomeScreen extends ConsumerWidget {
                     child: SummaryCard(
                       title: 'المكتملة منها',
                       value: '$doneToday',
-                      icon: Icons.check_circle_rounded,
+                      icon: AppSvgIcons.check,
                       accent: p.success,
                     ),
                   ),
@@ -82,7 +82,7 @@ class HomeScreen extends ConsumerWidget {
                     child: SummaryCard(
                       title: 'المتبقي منها',
                       value: '$leftToday',
-                      icon: Icons.schedule_rounded,
+                      icon: AppSvgIcons.clock,
                       accent: p.warning,
                     ),
                   ),
@@ -97,7 +97,7 @@ class HomeScreen extends ConsumerWidget {
               if (missed > 0) ...[
                 const SizedBox(height: 12),
                 NoticeStrip(
-                  icon: Icons.history_rounded,
+                  icon: AppSvgIcons.history,
                   text: 'مواعيد فات وقتها ولم تُكمَل',
                   trailing: '$missed',
                   background: p.warningSoft,
@@ -108,7 +108,7 @@ class HomeScreen extends ConsumerWidget {
               if (blocked) ...[
                 const SizedBox(height: 12),
                 NoticeStrip(
-                  icon: Icons.notifications_off_rounded,
+                  icon: AppSvgIcons.bellOff,
                   text: 'التذكيرات متوقفة — لن يصلك أي تنبيه',
                   background: p.errorSoft,
                   foreground: p.error,
@@ -160,7 +160,7 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 6),
                 FilledButton.icon(
                   onPressed: () => context.push(AppRoutes.newAppointment),
-                  icon: const Icon(Icons.add_rounded),
+                  icon: const AppSvgIcon.themed(AppSvgIcons.add, size: 22),
                   label: const Text('إضافة موعد'),
                 ),
               ],
