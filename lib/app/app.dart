@@ -6,6 +6,7 @@ import '../features/appointments/controllers/appointments_controller.dart';
 import '../features/settings/data/settings_repository.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
+import '../core/widgets/settings_kit.dart';
 
 class MawaeediApp extends ConsumerStatefulWidget {
   const MawaeediApp({super.key});
@@ -35,12 +36,15 @@ class _MawaeediAppState extends ConsumerState<MawaeediApp> {
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
+    // الهوية الزجاجية (تجريبية): للرجوع للقديم `git checkout restore-before-glass`.
+    SettingsStyle.glass = true;
     return MaterialApp.router(
       title: 'مواعيدي',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: applyGlassTheme(AppTheme.light()),
+      darkTheme: applyGlassTheme(AppTheme.dark()),
       themeMode: themeMode,
+      builder: (context, child) => GlassBackdrop(child: child ?? const SizedBox.shrink()),
       routerConfig: ref.watch(routerProvider),
       // العربية فقط؛ الاتجاه RTL يأتي من اللغة تلقائياً.
       locale: const Locale('ar'),

@@ -10,19 +10,31 @@ import 'app_svg_icon.dart';
 
 /// ألوان صفحة الإعدادات: خلفية رمادية فاتحة وبطاقات بيضاء (وما يقابلها في الوضع الداكن).
 abstract final class SettingsStyle {
+  /// الهوية الزجاجية (تجريبية، مفعّلة في مواعيدي فقط): بطاقات شبه شفافة مموّهة فوق خلفية متدرّجة.
+  static bool glass = false;
+
   static bool _dark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
 
-  static Color background(BuildContext c) =>
-      _dark(c) ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
+  static Color background(BuildContext c) => glass
+      ? Colors.transparent
+      : _dark(c)
+          ? const Color(0xFF000000)
+          : const Color(0xFFF2F2F7);
 
-  static Color card(BuildContext c) =>
-      _dark(c) ? const Color(0xFF1C1C1E) : Colors.white;
+  static Color card(BuildContext c) => glass
+      ? (_dark(c) ? const Color(0x8C1E2740) : const Color(0xB8FFFFFF))
+      : (_dark(c) ? const Color(0xFF1C1C1E) : Colors.white);
 
   static Color muted(BuildContext c) =>
       _dark(c) ? const Color(0xFF98989F) : const Color(0xFF8E8E93);
 
-  static Color divider(BuildContext c) =>
-      _dark(c) ? const Color(0xFF38383A) : const Color(0xFFE5E5EA);
+  static Color divider(BuildContext c) => glass
+      ? (_dark(c) ? const Color(0x1FFFFFFF) : const Color(0x8CFFFFFF))
+      : (_dark(c) ? const Color(0xFF38383A) : const Color(0xFFE5E5EA));
+
+  /// حافة البطاقة الزجاجية.
+  static Color glassBorder(BuildContext c) =>
+      _dark(c) ? const Color(0x1FFFFFFF) : const Color(0xCCFFFFFF);
 }
 
 /// زر دائري (رجوع أو إغلاق) أعلى الصفحة.
@@ -211,27 +223,22 @@ class SettingsSection extends StatelessWidget {
                 ),
               ),
             ),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            // Material (لا ColoredBox) حتى يظهر أثر الضغط في الصفوف وتعمل ListTile داخلها.
-            child: Material(
-              color: SettingsStyle.card(context),
-              child: Column(
-                children: [
-                  for (final (i, row) in rows.indexed) ...[
-                    if (i > 0)
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(start: dividerInset),
-                        child: Divider(
-                          height: 1,
-                          thickness: .7,
-                          color: SettingsStyle.divider(context),
-                        ),
+          _SectionCard(
+            child: Column(
+              children: [
+                for (final (i, row) in rows.indexed) ...[
+                  if (i > 0)
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(start: dividerInset),
+                      child: Divider(
+                        height: 1,
+                        thickness: .7,
+                        color: SettingsStyle.divider(context),
                       ),
-                    row,
-                  ],
+                    ),
+                  row,
                 ],
-              ),
+              ],
             ),
           ),
           if (footer != null)
@@ -525,4 +532,192 @@ class _GlassNavButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// بطاقة القسم: بيضاء مستديرة، أو زجاجية (تمويه + حافة فاتحة) عند تفعيل [SettingsStyle.glass].
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(22);
+    // Material (لا ColoredBox) حتى يظهر أثر الضغط في الصفوف وتعمل ListTile داخلها.
+    final body = Material(color: SettingsStyle.card(context), child: child);
+    if (!SettingsStyle.glass) {
+      return ClipRRect(borderRadius: radius, child: body);
+    }
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .07),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(color: SettingsStyle.glassBorder(context)),
+            ),
+            child: body,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// خلفية زجاجية: تدرّج ناعم مع بقع لونية كبيرة. تُوضع في `MaterialApp.builder` خلف كل الصفحات،
+/// فتبدو البطاقات الشفافة فوقها كالزجاج.
+class GlassBackdrop extends StatelessWidget {
+  const GlassBackdrop({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final primary = Theme.of(context).colorScheme.primary;
+    Widget blob(Color c, double size) => IgnorePointer(
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [c, c.withValues(alpha: 0)]),
+              ),
+            ),
+          ),
+        );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: dark
+                  ? const [Color(0xFF0A1122), Color(0xFF111B36), Color(0xFF0B1224)]
+                  : const [Color(0xFFD3E3FF), Color(0xFFF1F0FF), Color(0xFFE0F3FF)],
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          top: -120,
+          end: -100,
+          child: blob(primary.withValues(alpha: dark ? .42 : .50), 420),
+        ),
+        PositionedDirectional(
+          top: 330,
+          start: -170,
+          child: blob(const Color(0xFF22D3EE).withValues(alpha: dark ? .22 : .30), 380),
+        ),
+        PositionedDirectional(
+          bottom: -170,
+          end: -60,
+          child: blob(const Color(0xFF8B5CF6).withValues(alpha: dark ? .34 : .36), 440),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
+/// انتقال الصفحات للهوية الزجاجية: تلاشٍ مع انزلاق خفيف. الخلفية ثابتة خلف المتصفّح كله
+/// (`MaterialApp.builder` → [GlassBackdrop])، والصفحات شفافة فوقها.
+class GlassPageTransitionsBuilder extends PageTransitionsBuilder {
+  const GlassPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0, .025), end: Offset.zero).animate(curved),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// يحوّل ثيم التطبيق للهوية الزجاجية: صفحات وشريط علوي شفافان، بطاقات وحقول شبه شفافة بحافة فاتحة.
+/// يُستخدم مع `SettingsStyle.glass = true` ومع [GlassPageTransitionsBuilder] (يضيفه هذا الثيم).
+ThemeData applyGlassTheme(ThemeData t) {
+  final dark = t.brightness == Brightness.dark;
+  final card = dark ? const Color(0x8C1E2740) : const Color(0xB8FFFFFF);
+  final border = dark ? const Color(0x1FFFFFFF) : const Color(0xCCFFFFFF);
+  final line = dark ? const Color(0x1FFFFFFF) : const Color(0x8CFFFFFF);
+  final solid = dark ? const Color(0xF2182038) : const Color(0xF2FFFFFF);
+  OutlineInputBorder field(Color c, [double w = 1]) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: c, width: w),
+      );
+  return t.copyWith(
+    scaffoldBackgroundColor: Colors.transparent,
+    appBarTheme: t.appBarTheme.copyWith(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
+    cardTheme: t.cardTheme.copyWith(
+      color: card,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(color: border),
+      ),
+    ),
+    dividerTheme: t.dividerTheme.copyWith(color: line, thickness: .7, space: 1),
+    inputDecorationTheme: t.inputDecorationTheme.copyWith(
+      filled: true,
+      fillColor: card,
+      border: field(border),
+      enabledBorder: field(border),
+      focusedBorder: field(t.colorScheme.primary, 1.6),
+    ),
+    dialogTheme: t.dialogTheme.copyWith(
+      backgroundColor: solid,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+    ),
+    bottomSheetTheme: t.bottomSheetTheme.copyWith(
+      backgroundColor: solid,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: GlassPageTransitionsBuilder(),
+        TargetPlatform.iOS: GlassPageTransitionsBuilder(),
+        TargetPlatform.macOS: GlassPageTransitionsBuilder(),
+        TargetPlatform.windows: GlassPageTransitionsBuilder(),
+        TargetPlatform.linux: GlassPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: GlassPageTransitionsBuilder(),
+      },
+    ),
+  );
 }
