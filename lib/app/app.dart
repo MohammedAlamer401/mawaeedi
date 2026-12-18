@@ -7,6 +7,7 @@ import '../features/settings/data/settings_repository.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 import '../core/widgets/settings_kit.dart';
+import 'web_chrome_stub.dart' if (dart.library.js_interop) 'web_chrome_web.dart';
 
 class MawaeediApp extends ConsumerStatefulWidget {
   const MawaeediApp({super.key});
@@ -44,7 +45,11 @@ class _MawaeediAppState extends ConsumerState<MawaeediApp> {
       theme: applyGlassTheme(AppTheme.light()),
       darkTheme: applyGlassTheme(AppTheme.dark()),
       themeMode: themeMode,
-      builder: (context, child) => GlassBackdrop(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) {
+        // شريط الحالة وخلفية الصفحة يتبعان وضع التطبيق (لا وضع النظام).
+        setAppChrome(GlassBackdrop.topHex(Theme.of(context).brightness == Brightness.dark));
+        return GlassBackdrop(child: child ?? const SizedBox.shrink());
+      },
       routerConfig: ref.watch(routerProvider),
       // العربية فقط؛ الاتجاه RTL يأتي من اللغة تلقائياً.
       locale: const Locale('ar'),

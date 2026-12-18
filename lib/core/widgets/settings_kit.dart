@@ -22,7 +22,7 @@ abstract final class SettingsStyle {
           : const Color(0xFFF2F2F7);
 
   static Color card(BuildContext c) => glass
-      ? (_dark(c) ? const Color(0x8C1E2740) : const Color(0xB8FFFFFF))
+      ? (_dark(c) ? const Color(0x8C1E2740) : const Color(0xD9FFFFFF))
       : (_dark(c) ? const Color(0xFF1C1C1E) : Colors.white);
 
   static Color muted(BuildContext c) =>
@@ -584,6 +584,15 @@ class GlassBackdrop extends StatelessWidget {
 
   final Widget child;
 
+  /// لون أعلى الخلفية (يُستعمل أيضاً لشريط الحالة وخلفية الصفحة في iPhone فلا يظهر شريط مختلف).
+  static Color topColor(bool dark) =>
+      dark ? const Color(0xFF0A1122) : const Color(0xFFEFF3FB);
+
+  static String topHex(bool dark) {
+    final v = topColor(dark).toARGB32() & 0xFFFFFF;
+    return '#${v.toRadixString(16).padLeft(6, '0')}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -606,28 +615,28 @@ class GlassBackdrop extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
               colors: dark
                   ? const [Color(0xFF0A1122), Color(0xFF111B36), Color(0xFF0B1224)]
-                  : const [Color(0xFFD3E3FF), Color(0xFFF1F0FF), Color(0xFFE0F3FF)],
+                  : const [Color(0xFFEFF3FB), Color(0xFFF4F6FC), Color(0xFFEBF0F9)],
             ),
           ),
         ),
         PositionedDirectional(
-          top: -120,
-          end: -100,
-          child: blob(primary.withValues(alpha: dark ? .42 : .50), 420),
+          top: 40,
+          end: -110,
+          child: blob(primary.withValues(alpha: dark ? .40 : .13), 400),
         ),
         PositionedDirectional(
-          top: 330,
-          start: -170,
-          child: blob(const Color(0xFF22D3EE).withValues(alpha: dark ? .22 : .30), 380),
+          top: 380,
+          start: -190,
+          child: blob(const Color(0xFF22D3EE).withValues(alpha: dark ? .20 : .10), 380),
         ),
         PositionedDirectional(
           bottom: -170,
           end: -60,
-          child: blob(const Color(0xFF8B5CF6).withValues(alpha: dark ? .34 : .36), 440),
+          child: blob(const Color(0xFF8B5CF6).withValues(alpha: dark ? .32 : .10), 440),
         ),
         child,
       ],
@@ -663,7 +672,7 @@ class GlassPageTransitionsBuilder extends PageTransitionsBuilder {
 /// يُستخدم مع `SettingsStyle.glass = true` ومع [GlassPageTransitionsBuilder] (يضيفه هذا الثيم).
 ThemeData applyGlassTheme(ThemeData t) {
   final dark = t.brightness == Brightness.dark;
-  final card = dark ? const Color(0x8C1E2740) : const Color(0xB8FFFFFF);
+  final card = dark ? const Color(0x8C1E2740) : const Color(0xD9FFFFFF);
   final border = dark ? const Color(0x1FFFFFFF) : const Color(0xCCFFFFFF);
   final line = dark ? const Color(0x1FFFFFFF) : const Color(0x8CFFFFFF);
   final solid = dark ? const Color(0xF2182038) : const Color(0xF2FFFFFF);
