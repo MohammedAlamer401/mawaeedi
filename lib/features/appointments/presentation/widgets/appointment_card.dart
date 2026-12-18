@@ -64,11 +64,6 @@ class AppointmentCard extends StatelessWidget {
     final p = context.palette;
     final a = appointment;
     final badge = badgeOf(a, DateTime.now());
-    final accent = switch (badge) {
-      AppointmentBadge.scheduled => p.primary,
-      AppointmentBadge.overdue => p.warning,
-      AppointmentBadge.completed => p.success,
-    };
     final done = a.isCompleted;
 
     return Card(
@@ -150,7 +145,6 @@ class AppointmentCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              Container(width: 4, color: accent),
             ],
           ),
         ),
