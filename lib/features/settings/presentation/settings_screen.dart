@@ -9,6 +9,7 @@ import '../../../core/notifications/permission_flow.dart';
 import '../../../core/widgets/app_svg_icon.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/labeled_field.dart';
+import '../../../core/widgets/settings_kit.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../appointments/controllers/appointments_controller.dart';
 import '../data/settings_repository.dart';
@@ -133,145 +134,78 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final isAndroid = defaultTargetPlatform == TargetPlatform.android;
     final p = context.palette;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('حسابي')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+    return SettingsPage(
+      title: 'حسابي',
+      footer: Column(
         children: [
-          Card(
-            child: ListTile(
-              contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 10, 12, 10),
-              leading: const CurrentUserAvatar(radius: 28),
-              title: Text(settings.displayName ?? 'أضف اسمك', style: context.text.cardTitle.copyWith(fontSize: 17)),
-              subtitle: const Text('مواعيدي الشخصية'),
-              trailing: const Icon(Icons.chevron_left_rounded),
-              onTap: () => _editName(settings.displayName),
-            ),
-          ),
-          const _SectionTitle('الإشعارات'),
-          _Group(children: [
-            SwitchListTile(
-              secondary: const AppIconBadge(AppSvgIcons.bell),
-              title: const Text('تذكيرات المواعيد'),
-              subtitle: Text(settings.notificationsEnabled ? 'تنبيه قبل كل موعد له تذكير' : 'لن تصلك أي تذكيرات'),
-              value: settings.notificationsEnabled && !denied,
-              onChanged: _toggleNotifications,
-            ),
-            if (settings.notificationsEnabled && denied)
-              ListTile(
-                leading: const AppIconBadge(AppSvgIcons.warning),
-                title: Text(
-                  permission == NotificationPermission.unavailable
-                      ? 'ثبّت التطبيق لتصلك التذكيرات'
-                      : 'الإشعارات ممنوعة من النظام',
-                  style: context.text.label.copyWith(color: p.warning),
-                ),
-                subtitle: Text(switch (permission) {
-                  NotificationPermission.unavailable => notificationsUnavailableHint(),
-                  _ when kIsWeb => webPermissionDeniedHint(),
-                  _ => 'اضغط لفتح إعدادات الهاتف والسماح بها',
-                }),
-                trailing: kIsWeb ? null : const Icon(Icons.chevron_left_rounded),
-                onTap: kIsWeb ? null : () => ref.read(notificationServiceProvider).openSystemSettings(),
-              ),
-            if (isAndroid && settings.notificationsEnabled && !denied)
-              ListTile(
-                leading: const AppIconBadge(AppSvgIcons.alarm),
-                title: const Text('تذكير بدقة الدقيقة'),
-                subtitle: Text(
-                  system?.$2 ?? true
-                      ? 'مفعّل — يصل التذكير في وقته تماماً'
-                      : 'قد يتأخر التذكير دقائق لتوفير البطارية. اضغط للسماح بالدقة',
-                ),
-                trailing: system?.$2 ?? true
-                    ? Icon(Icons.check_circle_rounded, color: p.success)
-                    : const Icon(Icons.chevron_left_rounded),
-                onTap: system?.$2 ?? true ? null : _requestExact,
-              ),
-          ]),
-          const _SectionTitle('المظهر'),
-          _Group(children: [
-            ListTile(
-              leading: const AppIconBadge(AppSvgIcons.theme),
-              title: const Text('مظهر التطبيق'),
-              trailing: _Value(themeModeLabel(settings.themeMode)),
-              onTap: () => _pickTheme(settings.themeMode),
-            ),
-          ]),
-          const _SectionTitle('عن التطبيق'),
-          _Group(children: [
-            const ListTile(
-              leading: AppIconBadge(AppSvgIcons.info),
-              title: Text('الخصوصية'),
-              subtitle: Text(
-                kIsWeb
-                    ? 'مواعيدك محفوظة على هذا الجهاز. لإيصال التذكير يُرسَل عنوان الموعد ووقت تذكيره فقط إلى خادم الإشعارات، ويُحذف بعد الإرسال.'
-                    : 'كل مواعيدك محفوظة على هذا الهاتف فقط، ولا تُرسَل لأي جهة.',
-              ),
-            ),
-            ListTile(
-              leading: const AppIconBadge(AppSvgIcons.calendar),
-              title: const Text('الإصدار'),
-              trailing: Text(SettingsScreen.version, style: context.text.labelMuted),
-            ),
-          ]),
-          const SizedBox(height: 24),
-          const Center(child: MawaeediLogo(size: 56)),
+          const MawaeediLogo(size: 56),
           const SizedBox(height: 8),
           Text('مواعيدي — جدولي في متناول يدي', style: context.text.caption, textAlign: TextAlign.center),
         ],
       ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 20, 8, 8),
-      child: Text(text, style: context.text.labelMuted),
-    );
-  }
-}
-
-class _Group extends StatelessWidget {
-  const _Group({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) const Divider(indent: 56),
-            child,
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _Value extends StatelessWidget {
-  const _Value(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(text, style: context.text.labelMuted),
-        Icon(Icons.chevron_left_rounded, color: context.palette.textSecondary),
+        SettingsSection(children: [
+          SettingsTile(
+            leading: const CurrentUserAvatar(radius: 28),
+            title: settings.displayName ?? 'أضف اسمك',
+            subtitle: 'مواعيدي الشخصية',
+            onTap: () => _editName(settings.displayName),
+          ),
+        ]),
+        SettingsSection(title: 'الإشعارات', children: [
+          SettingsSwitchTile(
+            icon: AppSvgIcons.bell,
+            title: 'تذكيرات المواعيد',
+            subtitle: settings.notificationsEnabled ? 'تنبيه قبل كل موعد له تذكير' : 'لن تصلك أي تذكيرات',
+            value: settings.notificationsEnabled && !denied,
+            onChanged: _toggleNotifications,
+          ),
+          if (settings.notificationsEnabled && denied)
+            SettingsTile(
+              icon: AppSvgIcons.warning,
+              title: permission == NotificationPermission.unavailable
+                  ? 'ثبّت التطبيق لتصلك التذكيرات'
+                  : 'الإشعارات ممنوعة من النظام',
+              subtitle: switch (permission) {
+                NotificationPermission.unavailable => notificationsUnavailableHint(),
+                _ when kIsWeb => webPermissionDeniedHint(),
+                _ => 'اضغط لفتح إعدادات الهاتف والسماح بها',
+              },
+              onTap: kIsWeb ? null : () => ref.read(notificationServiceProvider).openSystemSettings(),
+            ),
+          if (isAndroid && settings.notificationsEnabled && !denied)
+            SettingsTile(
+              icon: AppSvgIcons.alarm,
+              title: 'تذكير بدقة الدقيقة',
+              subtitle: system?.$2 ?? true
+                  ? 'مفعّل — يصل التذكير في وقته تماماً'
+                  : 'قد يتأخر التذكير دقائق لتوفير البطارية. اضغط للسماح بالدقة',
+              trailing: system?.$2 ?? true ? Icon(Icons.check_circle_rounded, color: p.success) : null,
+              onTap: system?.$2 ?? true ? null : _requestExact,
+            ),
+        ]),
+        SettingsSection(title: 'المظهر', children: [
+          SettingsTile(
+            icon: AppSvgIcons.theme,
+            title: 'مظهر التطبيق',
+            value: themeModeLabel(settings.themeMode),
+            onTap: () => _pickTheme(settings.themeMode),
+          ),
+        ]),
+        SettingsSection(title: 'عن التطبيق', children: [
+          const SettingsTile(
+            icon: AppSvgIcons.info,
+            title: 'الخصوصية',
+            subtitle: kIsWeb
+                ? 'مواعيدك محفوظة على هذا الجهاز. لإيصال التذكير يُرسَل عنوان الموعد ووقت تذكيره فقط إلى خادم الإشعارات، ويُحذف بعد الإرسال.'
+                : 'كل مواعيدك محفوظة على هذا الهاتف فقط، ولا تُرسَل لأي جهة.',
+          ),
+          SettingsTile(
+            icon: AppSvgIcons.calendar,
+            title: 'الإصدار',
+            value: SettingsScreen.version,
+          ),
+        ]),
       ],
     );
   }

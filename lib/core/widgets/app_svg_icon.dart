@@ -162,6 +162,9 @@ abstract final class AppBadgeColors {
     'calendar': purple, 'booking': purple, 'calendar_busy': purple, 'sparkles': purple, 'adhkar': purple, 'quran': purple, 'bookmark': purple, 'apps': purple,
     'help': indigo, 'info': indigo, 'lock': indigo, 'fingerprint': indigo, 'shield': indigo, 'user_lock': indigo, 'history': indigo,
     'theme': orange, 'brush': orange, 'star': orange, 'sun': orange, 'text_size': orange, 'collections': orange, 'reports': orange, 'services': orange,
+    'flag': orange, 'edit': orange, 'check': green, 'refresh': green, 'play': green, 'wind': green,
+    'home': blue, 'search': blue, 'filter': blue, 'globe': blue, 'copy': blue, 'inbox': blue, 'cloud': blue, 'cloud_off': blue,
+    'layers': purple, 'doc': indigo, 'badge': indigo, 'eye': indigo, 'eye_off': indigo, 'pulse': red,
     'bell': red, 'bell_active': red, 'bell_off': red, 'alarm_off': red, 'heart': red, 'emergency': red, 'logout': red, 'delete': red, 'warning': red,
   };
 
