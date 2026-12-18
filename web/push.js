@@ -15,6 +15,22 @@
       });
   }
 
+  // تحديث تلقائي: عند تفعيل نسخة جديدة من عامل الخدمة تُعاد تحميل الصفحة مرة واحدة فتظهر النسخة الجديدة
+  // (بدل بقاء النسخة القديمة المحفوظة في iPhone)، ونفحص التحديثات كلما عاد المستخدم إلى التطبيق.
+  if ('serviceWorker' in navigator) {
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      window.location.reload();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible') return;
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
+    });
+  }
+
   function base64UrlToBytes(value) {
     var padded = (value + '===='.slice(value.length % 4 || 4)).replace(/-/g, '+').replace(/_/g, '/');
     var raw = atob(padded);
