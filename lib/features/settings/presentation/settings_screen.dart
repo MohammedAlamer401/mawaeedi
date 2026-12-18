@@ -151,7 +151,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const _SectionTitle('الإشعارات'),
           _Group(children: [
             SwitchListTile(
-              secondary: const AppSvgIcon(AppSvgIcons.bell),
+              secondary: const AppIconBadge(AppSvgIcons.bell),
               title: const Text('تذكيرات المواعيد'),
               subtitle: Text(settings.notificationsEnabled ? 'تنبيه قبل كل موعد له تذكير' : 'لن تصلك أي تذكيرات'),
               value: settings.notificationsEnabled && !denied,
@@ -159,7 +159,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             if (settings.notificationsEnabled && denied)
               ListTile(
-                leading: Icon(Icons.warning_amber_rounded, color: p.warning),
+                leading: const AppIconBadge(AppSvgIcons.warning),
                 title: Text(
                   permission == NotificationPermission.unavailable
                       ? 'ثبّت التطبيق لتصلك التذكيرات'
@@ -176,7 +176,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             if (isAndroid && settings.notificationsEnabled && !denied)
               ListTile(
-                leading: const AppSvgIcon(AppSvgIcons.alarm),
+                leading: const AppIconBadge(AppSvgIcons.alarm),
                 title: const Text('تذكير بدقة الدقيقة'),
                 subtitle: Text(
                   system?.$2 ?? true
@@ -192,7 +192,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const _SectionTitle('المظهر'),
           _Group(children: [
             ListTile(
-              leading: const AppSvgIcon(AppSvgIcons.theme),
+              leading: const AppIconBadge(AppSvgIcons.theme),
               title: const Text('مظهر التطبيق'),
               trailing: _Value(themeModeLabel(settings.themeMode)),
               onTap: () => _pickTheme(settings.themeMode),
@@ -201,7 +201,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const _SectionTitle('عن التطبيق'),
           _Group(children: [
             const ListTile(
-              leading: AppSvgIcon(AppSvgIcons.info),
+              leading: AppIconBadge(AppSvgIcons.info),
               title: Text('الخصوصية'),
               subtitle: Text(
                 kIsWeb
@@ -210,7 +210,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             ListTile(
-              leading: const AppSvgIcon(AppSvgIcons.calendar),
+              leading: const AppIconBadge(AppSvgIcons.calendar),
               title: const Text('الإصدار'),
               trailing: Text(SettingsScreen.version, style: context.text.labelMuted),
             ),
