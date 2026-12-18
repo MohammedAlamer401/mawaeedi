@@ -20,6 +20,16 @@
   <link rel="manifest" href="manifest.json">
   <title>مواعيدي</title>
 
+  <script>
+    // في iPhone (التطبيق المثبّت على الشاشة الرئيسية) سحب الحافة يرجع في سجل المتصفح ويعرض
+    // لقطة شاشة التحميل خلف التطبيق. لا نضيف سجلًا جديدًا عند التنقل، فيبقى الرجوع داخل Flutter فقط.
+    (function () {
+      var ua = navigator.userAgent || '';
+      var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (!ios || !window.history || !history.replaceState) return;
+      history.pushState = function (state, title, url) { history.replaceState(state, title, url); };
+    })();
+  </script>
   <style>
     html, body { margin: 0; height: 100%; background: #F5F8FF; }
     @media (prefers-color-scheme: dark) { html, body { background: #0E1524; } }

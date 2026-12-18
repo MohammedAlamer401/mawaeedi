@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -133,7 +135,7 @@ class SettingsPage extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 40 + MediaQuery.paddingOf(context).bottom),
           children: [
             if (canPop || actions.isNotEmpty)
               Row(
@@ -378,6 +380,148 @@ class SettingsSwitchTile extends StatelessWidget {
         value: value,
         onChanged: onChanged,
         activeTrackColor: AppBadgeColors.green,
+      ),
+    );
+  }
+}
+
+/// شريط التنقل السفلي الزجاجي العائم (كما في «مؤذن ليبيا»): كبسولة شفافة مموّهة بحافة فاتحة،
+/// أيقونة فوقها اسمها، والمختار بلون التطبيق خلف كبسولة باهتة.
+/// يأخذ نفس [NavigationDestination] التي يأخذها NavigationBar.
+class GlassNavBar extends StatelessWidget {
+  const GlassNavBar({
+    super.key,
+    required this.selectedIndex,
+    required this.destinations,
+    required this.onDestinationSelected,
+  });
+
+  final int selectedIndex;
+  final List<NavigationDestination> destinations;
+  final ValueChanged<int> onDestinationSelected;
+
+  /// ارتفاع الكبسولة نفسها.
+  static const double height = 68;
+
+  /// الارتفاع الكلي مع الهوامش (بدون هامش النظام السفلي).
+  static const double totalHeight = height + 18;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final bottom = MediaQuery.viewPaddingOf(context).bottom;
+    final radius = BorderRadius.circular(30);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(14, 6, 14, bottom > 0 ? bottom : 12),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: dark ? .45 : .12),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: dark
+                      ? [const Color(0xCC3A3A3C), const Color(0xB81C1C1E)]
+                      : [const Color(0xEBFFFFFF), const Color(0xC7F7F7FA)],
+                ),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: dark ? .14 : .85),
+                ),
+              ),
+              child: SizedBox(
+                height: height,
+                child: Row(
+                  children: [
+                    for (final (i, d) in destinations.indexed)
+                      Expanded(
+                        child: _GlassNavButton(
+                          destination: d,
+                          selected: i == selectedIndex,
+                          onTap: () => onDestinationSelected(i),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassNavButton extends StatelessWidget {
+  const _GlassNavButton({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final NavigationDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = selected ? scheme.primary : SettingsStyle.muted(context);
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              width: selected ? 54 : 40,
+              height: 32,
+              decoration: BoxDecoration(
+                color: selected
+                    ? scheme.primary.withValues(alpha: .14)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: IconTheme.merge(
+                data: IconThemeData(color: color, size: 24),
+                child: Center(
+                  child: selected
+                      ? destination.selectedIcon ?? destination.icon
+                      : destination.icon,
+                ),
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              destination.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                color: color,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

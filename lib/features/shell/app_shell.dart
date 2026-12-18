@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/app_svg_icon.dart';
+import '../../core/widgets/settings_kit.dart';
 import '../notifications/notifications_providers.dart';
 import '../settings/data/settings_repository.dart';
 
@@ -28,7 +29,7 @@ class AppShell extends ConsumerWidget {
 
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: GlassNavBar(
         selectedIndex: navigationShell.currentIndex,
         destinations: [
           const NavigationDestination(
