@@ -5,6 +5,38 @@
 
   <meta charset="UTF-8">
   <script>window.setAppChrome=function(h){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',h);document.documentElement.style.background=h;if(document.body)document.body.style.background=h;};</script>
+  <script>
+    window.appBackup = {
+      save: function (name, text) {
+        var file = new File([text], name, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          return navigator.share({ files: [file], title: name }).then(function () { return true; }, function () { return false; });
+        }
+        var url = URL.createObjectURL(file);
+        var a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        return Promise.resolve(true);
+      },
+      pick: function () {
+        return new Promise(function (resolve) {
+          var input = document.createElement('input');
+          input.type = 'file'; input.accept = '.json,application/json';
+          input.style.display = 'none';
+          input.addEventListener('change', function () {
+            var f = input.files && input.files[0];
+            if (!f) { resolve(null); return; }
+            var r = new FileReader();
+            r.onload = function () { resolve(String(r.result)); };
+            r.onerror = function () { resolve(null); };
+            r.readAsText(f);
+          });
+          input.addEventListener('cancel', function () { resolve(null); });
+          document.body.appendChild(input); input.click();
+        });
+      }
+    };
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="مواعيدي — تنظيم المواعيد الشخصية والتذكير بها">
   <meta name="theme-color" content="#EFF3FB">

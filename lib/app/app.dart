@@ -47,7 +47,7 @@ class _MawaeediAppState extends ConsumerState<MawaeediApp> {
       themeMode: themeMode,
       builder: (context, child) {
         // شريط الحالة وخلفية الصفحة يتبعان وضع التطبيق (لا وضع النظام).
-        setAppChrome(GlassBackdrop.topHex(Theme.of(context).brightness == Brightness.dark));
+        setAppChrome(GlassBackdrop.topHex(Theme.of(context).brightness == Brightness.dark, Theme.of(context).colorScheme.primary));
         return GlassBackdrop(child: child ?? const SizedBox.shrink());
       },
       routerConfig: ref.watch(routerProvider),

@@ -584,12 +584,15 @@ class GlassBackdrop extends StatelessWidget {
 
   final Widget child;
 
-  /// لون أعلى الخلفية (يُستعمل أيضاً لشريط الحالة وخلفية الصفحة في iPhone فلا يظهر شريط مختلف).
-  static Color topColor(bool dark) =>
-      dark ? const Color(0xFF0A1122) : const Color(0xFFEFF3FB);
+  /// لون أعلى الخلفية مائلاً قليلاً للون التطبيق (يُستعمل أيضاً لشريط الحالة وخلفية الصفحة في iPhone).
+  static Color topColor(bool dark, Color primary) => Color.lerp(
+        dark ? const Color(0xFF0A1122) : const Color(0xFFEFF3FB),
+        primary,
+        dark ? .05 : .035,
+      )!;
 
-  static String topHex(bool dark) {
-    final v = topColor(dark).toARGB32() & 0xFFFFFF;
+  static String topHex(bool dark, Color primary) {
+    final v = topColor(dark, primary).toARGB32() & 0xFFFFFF;
     return '#${v.toRadixString(16).padLeft(6, '0')}';
   }
 
@@ -597,6 +600,7 @@ class GlassBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final primary = Theme.of(context).colorScheme.primary;
+    final top = topColor(dark, primary);
     Widget blob(Color c, double size) => IgnorePointer(
           child: SizedBox(
             width: size,
@@ -618,8 +622,8 @@ class GlassBackdrop extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: dark
-                  ? const [Color(0xFF0A1122), Color(0xFF111B36), Color(0xFF0B1224)]
-                  : const [Color(0xFFEFF3FB), Color(0xFFF4F6FC), Color(0xFFEBF0F9)],
+                  ? [top, Color.lerp(const Color(0xFF111B36), primary, .05)!, Color.lerp(const Color(0xFF0B1224), primary, .04)!]
+                  : [top, Color.lerp(const Color(0xFFF4F6FC), primary, .02)!, Color.lerp(const Color(0xFFEBF0F9), primary, .03)!],
             ),
           ),
         ),

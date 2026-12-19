@@ -90,4 +90,21 @@ void main() {
     final pending = await repo.getPendingReminders(now);
     expect(pending.map((a) => a.id), [future.id]);
   });
+
+  test('backup: export then import into a fresh db restores, skips duplicates, keeps status', () async {
+    final a = await repo.insertAppointment(_draft('طبيب', today.add(const Duration(days: 2, hours: 10))));
+    await repo.insertAppointment(_draft('اجتماع', today.add(const Duration(days: 3, hours: 9)), reminder: null));
+    await repo.markAppointmentCompleted(a.id!);
+    final exported = await repo.exportAll();
+    expect(exported.length, 2);
+
+    await db.delete('appointments'); // جهاز جديد بلا بيانات
+    final fresh = repo;
+    expect(await fresh.importBackup(exported), 2);
+    expect(await fresh.importBackup(exported), 0); // لا تكرار
+    final done = await fresh.getCompletedAppointments();
+    expect(done.map((x) => x.title), ['طبيب']);
+    expect((await fresh.getUpcomingAppointments(from: today)).map((x) => x.title), ['اجتماع']);
+    expect(await fresh.importBackup([{'title': '', 'startAt': 'x'}, {'foo': 1}]), 0);
+  });
 }

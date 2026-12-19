@@ -12,6 +12,8 @@ import '../../../core/widgets/labeled_field.dart';
 import '../../../core/widgets/settings_kit.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../appointments/controllers/appointments_controller.dart';
+import '../../appointments/data/appointment_repository.dart';
+import '../data/backup_service.dart';
 import '../data/settings_repository.dart';
 
 /// حالة الإذن من النظام ودقة التنبيهات؛ تُحدَّث عند العودة إلى التطبيق.
@@ -45,6 +47,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  Future<void> _backup() async {
+    final service = BackupService(ref.read(appointmentRepositoryProvider));
+    final (result, count) = await service.export();
+    if (!mounted) return;
+    showAppSnackBar(
+      context,
+      switch (result) {
+        BackupResult.saved => 'تم حفظ نسخة بـ $count موعد',
+        BackupResult.cancelled => 'لم تُحفظ النسخة',
+        BackupResult.unsupported => 'النسخ الاحتياطي متاح في نسخة الويب فقط',
+      },
+    );
+  }
+
+  Future<void> _restore() async {
+    final service = BackupService(ref.read(appointmentRepositoryProvider));
+    if (!service.supported) {
+      showAppSnackBar(context, 'الاستعادة متاحة في نسخة الويب فقط');
+      return;
+    }
+    try {
+      final added = await service.restore();
+      if (!mounted || added == null) return;
+      await ref.read(appointmentsControllerProvider).resyncAll();
+      ref.read(appointmentsRevisionProvider.notifier).bump();
+      if (!mounted) return;
+      showAppSnackBar(context, added == 0 ? 'كل مواعيد الملف موجودة بالفعل' : 'تمت استعادة $added موعد');
+    } catch (_) {
+      if (mounted) showAppSnackBar(context, 'هذا الملف ليس نسخة احتياطية من مواعيدي');
+    }
   }
 
   Future<void> _toggleNotifications(bool on) async {
@@ -192,6 +226,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: () => _pickTheme(settings.themeMode),
           ),
         ]),
+        SettingsSection(
+          title: 'النسخ الاحتياطي',
+          footer: 'مواعيدك محفوظة على هذا الجهاز فقط، وتُحذف إن حذفتَ التطبيق من الشاشة الرئيسية. احفظ نسخة في «الملفات» بين حين وآخر، واستعدها عند الحاجة (لا يُحذف شيء، وتُضاف المواعيد غير الموجودة فقط).',
+          children: [
+            SettingsTile(
+              icon: AppSvgIcons.cloud,
+              title: 'حفظ نسخة احتياطية',
+              onTap: _backup,
+            ),
+            SettingsTile(
+              icon: AppSvgIcons.refresh,
+              title: 'استعادة من نسخة',
+              onTap: _restore,
+            ),
+          ],
+        ),
         SettingsSection(title: 'عن التطبيق', children: [
           const SettingsTile(
             icon: AppSvgIcons.info,

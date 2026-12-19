@@ -10,6 +10,12 @@ class FakeAppointmentRepository implements AppointmentRepository {
 
   List<Appointment> get items => List.unmodifiable(_items);
 
+  @override
+  Future<List<Map<String, Object?>>> exportAll() async => const [];
+
+  @override
+  Future<int> importBackup(List<Map<String, Object?>> items) async => 0;
+
   Appointment add(String title, DateTime startAt, {int? reminder = 15, bool completed = false, String? notes}) {
     final id = _nextId++;
     final a = Appointment(
